@@ -362,20 +362,56 @@ a:hover {
     text-align: center;
 }
 
-/* Cart, History & Progress Boxes */
+/* Checkout Split Layout (Form Left + Receipt Right) */
+.checkout-split-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
 .cart-box {
     background-color: #FFFFFF;
     border: 2px solid #F57C00;
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 20px;
     box-shadow: 0 4px 12px rgba(34, 26, 20, 0.08);
+}
+
+.total-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background-color: #FFF8E1;
+    border: 1px solid #E6CFA0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+}
+
+.total-banner-label {
+    font-weight: 700;
+    color: #221A14;
+}
+
+.total-banner-sub {
+    font-size: 13px;
+    color: #5C4938;
+}
+
+.total-banner-amount {
+    font-family: "Fredoka", "Trebuchet MS", sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #C62828;
 }
 
 .cart-items-list {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .empty-cart-msg {
@@ -446,8 +482,22 @@ a:hover {
     justify-content: space-between;
     gap: 12px;
     padding-top: 14px;
-    padding-bottom: 18px;
+    padding-bottom: 8px;
     border-top: 1px solid #E6CFA0;
+}
+
+.form-section-tag {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #5C4938;
+}
+
+.pickup-heading {
+    font-size: 22px;
+    color: #221A14;
+    margin-bottom: 14px;
 }
 
 .cart-total-text {
@@ -489,32 +539,189 @@ a:hover {
     border-color: #F57C00;
 }
 
+.form-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+}
+
 .cta-button {
+    display: inline-block;
+    background-color: #2E7D32;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 12px 20px;
+    border-radius: 25px;
+    border: 2px solid #1B5E20;
+    cursor: pointer;
+}
+
+.cta-button:hover {
+    background-color: #1B5E20;
+}
+
+.receipt-pink-btn {
     display: inline-block;
     background-color: #C62828;
     color: #FFFFFF;
     font-weight: 700;
-    font-size: 16px;
-    padding: 12px 22px;
-    border-radius: 10px;
+    font-size: 15px;
+    padding: 12px 20px;
+    border-radius: 25px;
     border: 2px solid #8E0000;
     cursor: pointer;
-    align-self: flex-start;
 }
 
-.cta-button:hover {
+.receipt-pink-btn:hover {
     background-color: #8E0000;
-    color: #FFFFFF;
-    text-decoration: none;
 }
 
 .order-confirmation {
-    margin-top: 18px;
-    padding: 16px;
+    margin-top: 16px;
+    padding: 14px;
     border-radius: 10px;
     background-color: #FFF8E1;
     border: 2px solid #F57C00;
     color: #221A14;
+    font-weight: 600;
+}
+
+/* Paper Receipt Styling */
+.receipt-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.receipt-paper {
+    width: 100%;
+    max-width: 380px;
+    background-color: #FFFFFF;
+    border: 1px solid #E6CFA0;
+    border-top: 6px solid #F57C00;
+    border-radius: 6px;
+    padding: 22px 20px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #221A14;
+    box-shadow: 0 6px 18px rgba(34, 26, 20, 0.12);
+}
+
+.receipt-header {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.receipt-brand {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.05em;
+    color: #8E0000;
+    margin-bottom: 4px;
+}
+
+.receipt-meta {
+    font-size: 12px;
+    color: #5C4938;
+}
+
+.receipt-divider {
+    border-top: 1px dashed #B59F7E;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.receipt-status-box {
+    text-align: center;
+}
+
+.receipt-status-title {
+    font-weight: 700;
+    font-size: 13px;
+    color: #221A14;
+}
+
+.receipt-status-sub {
+    font-size: 11px;
+    color: #5C4938;
+}
+
+.receipt-info-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.receipt-row,
+.receipt-item-line,
+.receipt-total-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.receipt-items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 36px;
+}
+
+.receipt-empty {
+    text-align: center;
+    color: #5C4938;
+    font-size: 12px;
+}
+
+.receipt-total-row {
+    font-weight: 700;
+    font-size: 15px;
+    color: #221A14;
+}
+
+.receipt-footer-note {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 12px;
+    color: #5C4938;
+}
+
+.receipt-stamp {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 3px 10px;
+    border: 1.5px solid #2E7D32;
+    border-radius: 4px;
+    color: #2E7D32;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.receipt-actions-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.receipt-action-btn {
+    background-color: #FFFFFF;
+    color: #221A14;
+    border: 2px solid #E6CFA0;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.receipt-action-btn:hover {
+    border-color: #F57C00;
+    background-color: #FFF8E1;
 }
 
 /* Progress Steps */
@@ -603,7 +810,7 @@ a:hover {
     color: #FFF8E1;
 }
 
-/* Tablet Breakpoint (768px and up) */
+/* Tablet & Desktop Breakpoints */
 @media (min-width: 768px) {
     h1 {
         font-size: 46px;
@@ -617,6 +824,10 @@ a:hover {
         grid-template-columns: repeat(2, 1fr);
     }
 
+    .checkout-split-grid {
+        grid-template-columns: 1.35fr 1fr;
+    }
+
     .about-grid {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -626,9 +837,26 @@ a:hover {
     }
 }
 
-/* Desktop Breakpoint (1200px and up) */
 @media (min-width: 1200px) {
     .menu-grid {
         grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Clean Print Mode: Prints ONLY the Receipt */
+@media print {
+    .site-header,
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background-color: #FFFFFF;
+    }
+
+    .receipt-paper {
+        box-shadow: none;
+        border: 1px solid #221A14;
+        margin: 0 auto;
     }
 }

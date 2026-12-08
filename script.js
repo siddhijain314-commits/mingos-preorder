@@ -2,6 +2,7 @@
 let cart = [];
 let orderHistory = [];
 let activeOrder = null;
+let lastCompletedReceipt = null;
 let orderCounter = 100;
 
 // Select DOM elements
@@ -27,12 +28,27 @@ const orderConfirmation = document.getElementById("orderConfirmation");
 const orderHistoryList = document.getElementById("orderHistoryList");
 const orderProgressBox = document.getElementById("orderProgressBox");
 
+// Receipt DOM elements
+const studentNameInput = document.getElementById("studentName");
+const pickupNotesInput = document.getElementById("pickupNotes");
+const receiptStatusTitleEl = document.getElementById("receiptStatusTitle");
+const receiptStatusSubEl = document.getElementById("receiptStatusSub");
+const receiptRefEl = document.getElementById("receiptRef");
+const receiptDateEl = document.getElementById("receiptDate");
+const receiptCustomerEl = document.getElementById("receiptCustomer");
+const receiptPickupEl = document.getElementById("receiptPickup");
+const receiptItemsListEl = document.getElementById("receiptItemsList");
+const receiptTotalEl = document.getElementById("receiptTotal");
+const printReceiptBtn = document.getElementById("printReceiptBtn");
+const printReceiptMainBtn = document.getElementById("printReceiptMainBtn");
+const copySummaryBtn = document.getElementById("copySummaryBtn");
+
 // Open or close the top-left three-dash drawer
 dashToggleBtn.addEventListener("click", function () {
     threeDashDrawer.classList.toggle("open-drawer");
 });
 
-// Switch between the 4 sections (Menu, Cart & Checkout, Order History, Order Progress)
+// Switch between the 4 sections
 function switchView(viewId) {
     for (let i = 0; i < appViews.length; i++) {
         if (appViews[i].id === viewId) {
@@ -92,7 +108,6 @@ for (let i = 0; i < filterButtons.length; i++) {
     });
 }
 
-// Helper to get quantity of a named item in cart
 function getItemQuantityByName(name) {
     for (let i = 0; i < cart.length; i++) {
         if (cart[i].name === name) {
@@ -102,7 +117,6 @@ function getItemQuantityByName(name) {
     return 0;
 }
 
-// Add item to cart when an Add button is clicked
 for (let i = 0; i < addButtons.length; i++) {
     addButtons[i].addEventListener("click", function (e) {
         const itemName = e.currentTarget.getAttribute("data-name");
@@ -111,7 +125,7 @@ for (let i = 0; i < addButtons.length; i++) {
     });
 }
 
-// Update menu card controls: show "Add" when qty is 0, or "- 1 +" when qty >= 1
+// Inline "- 1 +" control on menu cards
 function syncMenuControls() {
     for (let i = 0; i < addButtons.length; i++) {
         const btn = addButtons[i];
@@ -163,6 +177,7 @@ function syncMenuControls() {
 }
 
 function addItemToCart(name, price) {
+    lastCompletedReceipt = null;
     let foundItem = null;
 
     for (let i = 0; i < cart.length; i++) {
@@ -220,6 +235,84 @@ function removeCartItem(index) {
     cart.splice(index, 1);
     renderCart();
 }
+
+// Live Receipt Preview updater
+function renderReceiptPreview() {
+    const now = new Date();
+    const formattedDate = now.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+    const formattedTime = now.toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+    if (cart.length === 0 && lastCompletedReceipt !== null) {
+        receiptStatusTitleEl.textContent = "CONFIRMED PRE-ORDER RECEIPT";
+        receiptStatusSubEl.textContent = "(Order sent to Café mingo's counter)";
+        receiptRefEl.textContent = `CMG-${lastCompletedReceipt.id}`;
+        receiptDateEl.textContent = lastCompletedReceipt.dateText;
+        receiptCustomerEl.textContent = lastCompletedReceipt.studentName;
+        receiptPickupEl.textContent = lastCompletedReceipt.notes;
+        receiptTotalEl.textContent = lastCompletedReceipt.total;
+
+        receiptItemsListEl.innerHTML = "";
+        for (let i = 0; i < lastCompletedReceipt.items.length; i++) {
+            const item = lastCompletedReceipt.items[i];
+            const line = document.createElement("div");
+            line.className = "receipt-item-line";
+            line.innerHTML = `<span>${item.quantity}x ${item.name}</span><span>Rs. ${item.price * item.quantity}</span>`;
+            receiptItemsListEl.appendChild(line);
+        }
+        return;
+    }
+
+    const typedName = studentNameInput.value.trim();
+    const typedPickup = pickupNotesInput.value.trim();
+
+    receiptStatusTitleEl.textContent = "ESTIMATED ORDER REQUEST";
+    receiptStatusSubEl.textContent = "(Preview before order confirmation)";
+    receiptRefEl.textContent = `CMG-${orderCounter + 1}`;
+    receiptDateEl.textContent = `${formattedDate} at ${formattedTime}`;
+    receiptCustomerEl.textContent = typedName.length > 0 ? typedName : "Guest Student";
+    receiptPickupEl.textContent = typedPickup.length > 0 ? typedPickup : "TBD";
+
+    receiptItemsListEl.innerHTML = "";
+    let total = 0;
+
+    if (cart.length === 0) {
+        const emptyLine = document.createElement("p");
+        emptyLine.className = "receipt-empty";
+        emptyLine.textContent = "No items added yet";
+        receiptItemsListEl.appendChild(emptyLine);
+    } else {
+        for (let i = 0; i < cart.length; i++) {
+            const item = cart[i];
+            const sub = item.price * item.quantity;
+            total += sub;
+
+            const line = document.createElement("div");
+            line.className = "receipt-item-line";
+
+            const leftSpan = document.createElement("span");
+            leftSpan.textContent = `${item.quantity}x ${item.name}`;
+
+            const rightSpan = document.createElement("span");
+            rightSpan.textContent = `Rs. ${sub}`;
+
+            line.appendChild(leftSpan);
+            line.appendChild(rightSpan);
+            receiptItemsListEl.appendChild(line);
+        }
+    }
+
+    receiptTotalEl.textContent = total;
+}
+
+studentNameInput.addEventListener("input", renderReceiptPreview);
+pickupNotesInput.addEventListener("input", renderReceiptPreview);
 
 function renderCart() {
     cartItemsContainer.innerHTML = "";
@@ -287,12 +380,38 @@ function renderCart() {
     drawerCartCountEl.textContent = totalCount;
     historyCountEl.textContent = orderHistory.length;
     syncMenuControls();
+    renderReceiptPreview();
 }
 
-// Clear cart
 clearCartBtn.addEventListener("click", function () {
     cart = [];
+    lastCompletedReceipt = null;
     renderCart();
+});
+
+// Print Receipt & Copy Summary buttons
+function triggerPrintReceipt() {
+    window.print();
+}
+
+printReceiptBtn.addEventListener("click", triggerPrintReceipt);
+printReceiptMainBtn.addEventListener("click", triggerPrintReceipt);
+
+copySummaryBtn.addEventListener("click", function () {
+    const summaryText =
+        `CAFÉ MINGO'S - ${receiptRefEl.textContent}\n` +
+        `Date: ${receiptDateEl.textContent}\n` +
+        `Customer: ${receiptCustomerEl.textContent}\n` +
+        `Pickup: ${receiptPickupEl.textContent}\n` +
+        `Total: Rs. ${receiptTotalEl.textContent}`;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summaryText);
+        copySummaryBtn.textContent = "Copied!";
+        setTimeout(function () {
+            copySummaryBtn.textContent = "Copy Summary";
+        }, 2000);
+    }
 });
 
 // Render Order History (Column 3)
@@ -378,11 +497,9 @@ function renderOrderProgress() {
 // Submit Pre-Order
 orderForm.addEventListener("submit", function (e) {
     e.preventDefault();
-    const nameInput = document.getElementById("studentName");
-    const notesInput = document.getElementById("pickupNotes");
 
-    const studentName = nameInput.value.trim();
-    const pickupNotes = notesInput.value.trim();
+    const studentName = studentNameInput.value.trim();
+    const pickupNotes = pickupNotesInput.value.trim();
 
     if (cart.length === 0) {
         orderConfirmation.classList.remove("hidden-box");
@@ -392,21 +509,37 @@ orderForm.addEventListener("submit", function (e) {
 
     let orderTotal = 0;
     let summaryLines = [];
+    let copiedItems = [];
     for (let i = 0; i < cart.length; i++) {
         const lineTotal = cart[i].price * cart[i].quantity;
         orderTotal += lineTotal;
         summaryLines.push(`${cart[i].quantity} x ${cart[i].name}`);
+        copiedItems.push({
+            name: cart[i].name,
+            price: cart[i].price,
+            quantity: cart[i].quantity
+        });
     }
 
     orderCounter += 1;
+    const notesDisplay = pickupNotes.length > 0 ? pickupNotes : "Standard Pickup";
     const newOrder = {
         id: orderCounter,
         studentName: studentName,
         itemsSummary: summaryLines.join(", "),
         total: orderTotal,
-        notes: pickupNotes.length > 0 ? pickupNotes : "None",
+        notes: notesDisplay,
         status: "Order Received (Preparing)",
         step: 1
+    };
+
+    lastCompletedReceipt = {
+        id: orderCounter,
+        studentName: studentName,
+        notes: notesDisplay,
+        total: orderTotal,
+        items: copiedItems,
+        dateText: receiptDateEl.textContent
     };
 
     orderHistory.push(newOrder);
@@ -431,16 +564,16 @@ orderForm.addEventListener("submit", function (e) {
         }
     }, 12000);
 
+    orderConfirmation.classList.remove("hidden-box");
+    orderConfirmation.textContent = `Order #${orderCounter} placed for ${studentName}! You can print your receipt on the right or view Order Progress.`;
+
     cart = [];
     renderCart();
     renderOrderHistory();
     renderOrderProgress();
 
-    nameInput.value = "";
-    notesInput.value = "";
-
-    // Jump straight to Order Progress view after placing order
-    switchView("progress-view");
+    studentNameInput.value = "";
+    pickupNotesInput.value = "";
 });
 
 document.addEventListener("DOMContentLoaded", function () {
